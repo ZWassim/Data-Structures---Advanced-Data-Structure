@@ -1,0 +1,85 @@
+class Graph {
+  constructor(directed = false) {
+    this.adjList = new Map();
+    this.directed = directed;
+  }
+
+  // Add a vertex if it doesn't exist
+  addVertex(vertex) {
+    if (!this.adjList.has(vertex)) {
+      this.adjList.set(vertex, []);
+    }
+  }
+
+  // Add an edge between two vertices
+  addEdge(v1, v2) {
+    this.addVertex(v1);
+    this.addVertex(v2);
+    this.adjList.get(v1).push(v2);
+    if (!this.directed) {
+      this.adjList.get(v2).push(v1);
+    }
+  }
+
+  // Remove an edge
+  removeEdge(v1, v2) {
+    if (this.adjList.has(v1)) {
+      this.adjList.set(v1, this.adjList.get(v1).filter(v => v !== v2));
+    }
+    if (!this.directed && this.adjList.has(v2)) {
+      this.adjList.set(v2, this.adjList.get(v2).filter(v => v !== v1));
+    }
+  }
+
+  // Check if an edge exists
+  hasEdge(v1, v2) {
+    return this.adjList.has(v1) && this.adjList.get(v1).includes(v2);
+  }
+
+  // Print the adjacency list
+  printGraph() {
+    for (let [vertex, neighbors] of this.adjList.entries()) {
+      console.log(`${vertex} -> ${neighbors.join(', ')}`);
+    }
+  }
+
+  // Depth-First Search (DFS)
+  DFS(start) {
+    const visited = new Set();
+    const result = [];
+
+    const dfsHelper = (vertex) => {
+      if (!vertex || visited.has(vertex)) return;
+      visited.add(vertex);
+      result.push(vertex);
+      for (let neighbor of this.adjList.get(vertex)) {
+        dfsHelper(neighbor);
+      }
+    };
+
+    dfsHelper(start);
+    console.log('DFS Traversal:', result.join(' -> '));
+  }
+
+  // Breadth-First Search (BFS)
+  BFS(start) {
+    const visited = new Set();
+    const queue = [start];
+    const result = [];
+
+    visited.add(start);
+
+    while (queue.length > 0) {
+      const vertex = queue.shift();
+      result.push(vertex);
+      for (let neighbor of this.adjList.get(vertex)) {
+        if (!visited.has(neighbor)) {
+          visited.add(neighbor);
+          queue.push(neighbor);
+        }
+      }
+    }
+
+    console.log('BFS Traversal:', result.join(' -> '));
+  }
+}
